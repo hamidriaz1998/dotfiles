@@ -19,8 +19,8 @@ set -gx BUN_INSTALL $HOME/.bun
 # Starship
 set -gx STARSHIP_CONFIG "$HOME/.config/starship.toml"
 # Dotnet
-set -gx DOTNET_CLI_TELEMETRY_OPTOUT 1
-set -gx DOTNET_ROOT (mise where dotnet@8)
+# set -gx DOTNET_CLI_TELEMETRY_OPTOUT 1
+# set -gx DOTNET_ROOT (mise where dotnet@8)
 # Virt manager
 set -gx LIBVIRT_DEFAULT_URI qemu:///system
 # Android
@@ -47,7 +47,7 @@ set -gx PATH $HOME/.local/share/mise/shims $PATH
 fish_add_path -a $HOME/.local/bin
 fish_add_path -a $BUN_INSTALL/bin
 fish_add_path -a $HOME/go/bin
-fish_add_path -a $DOTNET_ROOT
+# fish_add_path -a $DOTNET_ROOT
 fish_add_path -a $HOME/.avm/bin
 
 # # --- Rust ---

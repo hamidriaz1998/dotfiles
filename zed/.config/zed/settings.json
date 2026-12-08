@@ -1,65 +1,100 @@
 {
-  // === Remote Development ===
+  "language_models": {
+    "opencode": {
+      "show_zen_models": true
+    }
+  },
+  "cli_default_open_behavior": "new_window",
+  "outline_panel": {
+    "dock": "left",
+  },
+  "collaboration_panel": {
+    "dock": "left",
+  },
+  "git_panel": {
+    "dock": "left",
+    "show_count_badge": true,
+    "file_icons": true,
+    "tree_view": true,
+  },
   "agent_servers": {
+    "claude-acp": {
+      "type": "registry"
+    },
     "opencode": {
       "type": "custom",
       "command": "/usr/bin/opencode",
       "args": ["acp"],
     },
   },
-  "ssh_connections": [
-    {
-      "host": "myvps",
-      "projects": [{ "paths": ["/home/hamid/taskmindBackend"] }],
-    },
-  ],
-
-  // === Appearance ===
   "theme": "Omazed",
-  "icon_theme": "Catppuccin Frappé",
+  "icon_theme": "Catppuccin Frapp\u00E9",
   "ui_font_family": "Adwaita Sans",
   "ui_font_size": 13,
   "ui_font_weight": 430,
   "buffer_font_family": "CaskaydiaMono Nerd Font",
   "buffer_font_size": 11,
-  "title_bar": { "show_menus": false },
-  "minimap": { "show": "auto" },
-  "project_panel": { "entry_spacing": "comfortable" },
-  "tabs": { "git_status": true, "file_icons": true },
-
-  // === Git ===
-  "git": { "inline_blame": { "enabled": true } },
-
-  // === File Finder ===
-  "file_finder": { "modal_max_width": "large" },
-
-  // === Editor Behavior ===
+  "title_bar": {
+    "show_menus": false,
+  },
+  "minimap": {
+    "show": "auto",
+  },
+  "project_panel": {
+    "dock": "left",
+    "entry_spacing": "comfortable",
+  },
+  "tabs": {
+    "git_status": true,
+    "file_icons": true,
+  },
+  "git": {
+    "inline_blame": {
+      "enabled": true,
+    },
+  },
+  "file_finder": {
+    "modal_max_width": "large",
+  },
   "vim_mode": true,
   "relative_line_numbers": "enabled",
   "soft_wrap": "editor_width",
   "vertical_scroll_margin": 5,
-  "autosave": { "after_delay": { "milliseconds": 1000 } },
+  "autosave": {
+    "after_delay": {
+      "milliseconds": 1000,
+    },
+  },
   "format_on_save": "on",
-  "indent_guides": { "enabled": true, "coloring": "indent_aware" },
-
-  // === AI & Edit Predictions ===
+  "indent_guides": {
+    "enabled": true,
+    "coloring": "indent_aware",
+  },
   "show_edit_predictions": true,
-  "edit_predictions": { "provider": "mercury", "mode": "eager" },
+  "edit_predictions": {
+    "provider": "zed",
+    "mode": "eager",
+  },
   "agent": {
+    "dock": "right",
     "tool_permissions": {
       "tools": {
-        "terminal": {
+        "fetch": {
           "default": "allow"
-        }
-      }
+        },
+        "terminal": {
+          "default": "allow",
+        },
+      },
     },
     "inline_assistant_model": {
-      "provider": "copilot_chat",
-      "model": "gpt-5-mini",
+      "provider": "openrouter",
+      "model": "openrouter/free",
     },
     "default_model": {
-      "provider": "copilot_chat",
-      "model": "gpt-5-mini",
+      "enable_thinking": true,
+      "provider": "openrouter",
+      "model": "stealth/ox-alpha",
     },
     "favorite_models": [
       {
@@ -68,30 +103,56 @@
         "enable_thinking": false,
       },
     ],
-    "default_profile": "ask",
+    "default_profile": "write",
     "model_parameters": [],
   },
   "agent_ui_font_size": 13,
   "agent_buffer_font_size": 11,
-  "context_servers": {},
-
-  // === Terminal ===
-  "terminal": { "font_family": "JetBrainsMono Nerd Font" },
-
-  // === Language-Specific ===
+  "context_servers": {
+    "codebase-memory-mcp": {
+      "command": "/home/hamid/.local/bin/codebase-memory-mcp",
+      "args": [""],
+    },
+    "browse": {
+      "command": "/home/hamid/.local/bin/browse",
+      "args": [
+        "mcp"
+      ]
+    },
+  },
+  "terminal": {
+    "font_family": "JetBrainsMono Nerd Font",
+  },
   "languages": {
-    "C": { "show_edit_predictions": true },
+    "C": {
+      "show_edit_predictions": true,
+    },
     "Python": {
       "language_servers": ["ty", "ruff"],
-      "inlay_hints": { "show_type_hints": false },
+      "inlay_hints": {
+        "show_type_hints": false,
+      },
     },
-    "TypeScript": { "inlay_hints": { "enabled": false } },
-    "JavaScript": { "inlay_hints": { "enabled": false } },
-    "CSharp": { "language_servers": ["omnisharp"] },
+    "Kotlin": {
+      "enable_language_server": false,
+    },
+    "TypeScript": {
+      "inlay_hints": {
+        "enabled": false,
+      },
+    },
+    "JavaScript": {
+      "inlay_hints": {
+        "enabled": false,
+      },
+    },
+    "CSharp": {
+      "language_servers": ["omnisharp"],
+    },
   },
-
-  // === LSP Configuration ===
-  "inlay_hints": { "enabled": true },
+  "inlay_hints": {
+    "enabled": true,
+  },
   "lsp": {
     "ruff": {
       "settings": {
@@ -107,14 +168,10 @@
       },
     },
   },
-
-  // === File Associations ===
   "file_types": {
     "Dockerfile": ["Dockerfile", "Dockerfile.*"],
     "JSON": ["json", "*.code-snippets"],
   },
-
-  // === Extensions ===
   "auto_install_extensions": {
     "html": true,
     "toml": true,
@@ -131,7 +188,8 @@
     "scss": true,
     "catppuccin-icons": true,
   },
-
-  // === Privacy ===
-  "telemetry": { "diagnostics": false, "metrics": false },
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false,
+  },
 }
