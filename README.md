@@ -1,6 +1,6 @@
 # Dotfiles
 
-Personal config files for fish, Hyprland, waybar, ghostty, Zed, Starship, touchegg, and GNOME, managed with [GNU Stow](https://www.gnu.org/software/stow/). No installer script — everything below is a plain command you run yourself, so you know exactly what's happening on your machine.
+Personal config files for fish, Hyprland, waybar, ghostty, Zed, Starship, touchegg and Omarchy, managed with [GNU Stow](https://www.gnu.org/software/stow/). No installer script — everything below is a plain command you run yourself, so you know exactly what's happening on your machine.
 
 ## Structure
 
@@ -13,12 +13,19 @@ Each top-level directory is a stow package. Running `stow <package>` from the re
 | `ghostty/` | `~/.config/ghostty/`           | terminal config; cursor shaders are a git submodule |
 | `hypr/`    | `~/.config/hypr/`               | Hyprland config — only relevant if you're running Hyprland |
 | `waybar/`  | `~/.config/waybar/`             | status bar config |
-| `omarchy/` | `~/.config/omarchy/`           | hooks, backgrounds, branding and `hamid.*` shell plugins for an Omarchy install |
+| `omarchy/` | `~/.config/omarchy/`           | hooks, backgrounds, branding and `shell.json` for an Omarchy install; the `hamid.*` plugins are a submodule ([omarchy-plugins](https://github.com/hamidriaz1998/omarchy-plugins)) |
 | `bin/`     | `~/.local/bin/`                | scripts that must be on `PATH` (hotspot-aware `omarchy-network-*` overrides) |
 | `starship/`| `~/.config/starship.toml`      | prompt config (Catppuccin Mocha) |
 | `touchegg/`| `~/.config/touchegg/`          | touchpad gesture config — only relevant if you have a touchpad |
 | `zed/`     | `~/.config/zed/`                | Zed editor config |
 | `gnome/`   | *(not stowed)*                  | raw `dconf`/extension data, restored manually — see below |
+
+### Where the rest of the Omarchy setup lives
+
+- **Plugins**: [omarchy-plugins](https://github.com/hamidriaz1998/omarchy-plugins), mounted as a submodule at `omarchy/.config/omarchy/plugins`.
+- **Themes**: not in this repo. Each custom theme is its own git repo inside `~/.config/omarchy/themes/` (for example `omarchy-spider-verse-theme`, private). Install one with `omarchy theme install <git-url>`.
+- **Generated files** such as `zed/.config/zed/themes/omazed.json` are rewritten by the theme-set hooks and are gitignored.
+- The old GNOME snapshot is on the `archive/gnome` branch.
 
 ## Prerequisites
 
@@ -54,10 +61,10 @@ sudo dnf install touchegg   # Fedora
 
 ## Installation
 
-1. Clone the repo and grab the ghostty shader submodule:
+1. Clone the repo with its submodules (ghostty shaders, hypr plugin, omarchy plugins):
 
    ```bash
-   git clone --recurse-submodules https://github.com/hamidriaz1999/dotfiles.git ~/.dotfiles
+   git clone --recurse-submodules https://github.com/hamidriaz1998/dotfiles.git ~/.dotfiles
    cd ~/.dotfiles
    ```
 
@@ -111,31 +118,6 @@ sudo dnf install touchegg   # Fedora
    Log out and back in for the shell change to take effect.
 
 6. If you're on Hyprland, restart it (Super+Esc → Relaunch, or a full logout/login) so `hypr/.config/hypr/` takes effect.
-
-## GNOME restore
-
-`gnome/` isn't a stow package — it's a snapshot of settings, restored manually:
-
-```bash
-dconf load / < ~/.dotfiles/gnome/dconf-settings.ini
-```
-
-Extensions listed in `gnome/extensions-list.txt` need to be installed by UUID, e.g. via [gnome-shell-extension-installer](https://github.com/brunelli/gnome-shell-extension-installer):
-
-```bash
-while read -r uuid; do
-    gnome-shell-extension-installer "$uuid" --yes
-done < ~/.dotfiles/gnome/extensions-list.txt
-```
-
-Reload GNOME Shell (X11: Alt+F2, `r`, Enter; Wayland: log out and back in).
-
-To refresh the snapshot from your current system:
-
-```bash
-dconf dump / > ~/.dotfiles/gnome/dconf-settings.ini
-gnome-extensions list > ~/.dotfiles/gnome/extensions-list.txt
-```
 
 ## Uninstalling
 
