@@ -5,3 +5,6 @@
 	path = hypr/.config/hypr/plugins/split-monitor-workspaces
 	url = https://github.com/zjeffer/split-monitor-workspaces
 	branch = release/0.56.x
+[submodule "omarchy/.config/omarchy/plugins"]
+	path = omarchy/.config/omarchy/plugins
+	url = git@github.com:hamidriaz1998/omarchy-plugins.git
