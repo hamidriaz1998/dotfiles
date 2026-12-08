@@ -130,17 +130,17 @@ hl.config({
 -- hl.animation({ leaf = "borderangle", enabled = true, speed = 10, bezier = "default" })
 
 -- Bouncy and playful.
-hl.config({ animations = { enabled = true } })
-hl.curve("bounce", { type = "bezier", points = { { 0.34, 1.56 }, { 0.64, 1 } } })
-hl.animation({ leaf = "windows", enabled = true, speed = 4, bezier = "bounce" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 5, bezier = "bounce", style = "popin 80%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 4, bezier = "bounce" })
-hl.animation({ leaf = "windowsMove", enabled = true, speed = 5, bezier = "bounce" })
-hl.animation({ leaf = "fade", enabled = true, speed = 4, bezier = "bounce" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "bounce", style = "slidefade 25%" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 5, bezier = "bounce", style = "slidefade 20%" })
-hl.animation({ leaf = "border", enabled = true, speed = 8, bezier = "default" })
-hl.animation({ leaf = "borderangle", enabled = true, speed = 12, bezier = "default" })
+-- hl.config({ animations = { enabled = true } })
+-- hl.curve("bounce", { type = "bezier", points = { { 0.34, 1.56 }, { 0.64, 1 } } })
+-- hl.animation({ leaf = "windows", enabled = true, speed = 4, bezier = "bounce" })
+-- hl.animation({ leaf = "windowsIn", enabled = true, speed = 5, bezier = "bounce", style = "popin 80%" })
+-- hl.animation({ leaf = "windowsOut", enabled = true, speed = 4, bezier = "bounce" })
+-- hl.animation({ leaf = "windowsMove", enabled = true, speed = 5, bezier = "bounce" })
+-- hl.animation({ leaf = "fade", enabled = true, speed = 4, bezier = "bounce" })
+-- hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "bounce", style = "slidefade 25%" })
+-- hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 5, bezier = "bounce", style = "slidefade 20%" })
+-- hl.animation({ leaf = "border", enabled = true, speed = 8, bezier = "default" })
+-- hl.animation({ leaf = "borderangle", enabled = true, speed = 12, bezier = "default" })
 
 -- KDE style.
 -- hl.config({ animations = { enabled = true } })
@@ -189,19 +189,19 @@ hl.animation({ leaf = "borderangle", enabled = true, speed = 12, bezier = "defau
 -- hl.animation({ leaf = "borderangle", enabled = true, speed = 10, bezier = "default" })
 
 -- Workspace-centric.
--- hl.config({ animations = { enabled = true } })
--- hl.curve("ws", { type = "bezier", points = { { 0.18, 1 }, { 0.22, 1 } } })
--- hl.animation({ leaf = "windows", enabled = true, speed = 3, bezier = "ws" })
--- hl.animation({ leaf = "windowsIn", enabled = true, speed = 3, bezier = "ws" })
--- hl.animation({ leaf = "windowsOut", enabled = true, speed = 3, bezier = "ws" })
--- hl.animation({ leaf = "windowsMove", enabled = true, speed = 3, bezier = "ws" })
--- hl.animation({ leaf = "fade", enabled = true, speed = 2, bezier = "ws" })
--- hl.animation({ leaf = "fadeIn", enabled = true, speed = 2, bezier = "ws" })
--- hl.animation({ leaf = "fadeOut", enabled = true, speed = 2, bezier = "ws" })
--- hl.animation({ leaf = "workspaces", enabled = true, speed = 8, bezier = "ws", style = "slide" })
--- hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 8, bezier = "ws", style = "slide" })
--- hl.animation({ leaf = "border", enabled = true, speed = 4, bezier = "default" })
--- hl.animation({ leaf = "borderangle", enabled = true, speed = 6, bezier = "default" })
+hl.config({ animations = { enabled = true } })
+hl.curve("ws", { type = "bezier", points = { { 0.18, 1 }, { 0.22, 1 } } })
+hl.animation({ leaf = "windows", enabled = true, speed = 3, bezier = "ws" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 3, bezier = "ws" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 3, bezier = "ws" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 3, bezier = "ws" })
+hl.animation({ leaf = "fade", enabled = true, speed = 2, bezier = "ws" })
+hl.animation({ leaf = "fadeIn", enabled = true, speed = 2, bezier = "ws" })
+hl.animation({ leaf = "fadeOut", enabled = true, speed = 2, bezier = "ws" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 8, bezier = "ws", style = "slide" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 8, bezier = "ws", style = "slide" })
+hl.animation({ leaf = "border", enabled = true, speed = 4, bezier = "default" })
+hl.animation({ leaf = "borderangle", enabled = true, speed = 6, bezier = "default" })
 
 -- Retro CRT.
 -- hl.config({ animations = { enabled = true } })
@@ -268,6 +268,21 @@ hl.animation({ leaf = "borderangle", enabled = true, speed = 12, bezier = "defau
 -- o.transparent_window("my-app")
 -- o.transparent_window("my-app", "0.9 0.85") -- Custom active/inactive opacity.
 
--- No window animations on the laggy USB (evdi) displays. Hyprland has no
--- per-monitor animation switch, so match their workspace blocks (11-30).
-hl.window_rule({ match = { workspace = "^(1[1-9]|2[0-9]|30)$" }, no_anim = true })
+-- Animations off while the laggy USB (evdi) displays are connected. They show
+-- up as DVI-I-* connectors; Hyprland has no per-monitor animation switch.
+local function usb_displays_animations()
+	local usb = false
+	for _, m in ipairs(hl.get_monitors()) do
+		if m.name:match("^DVI%-I%-") then usb = true end
+	end
+	hl.config({ animations = { enabled = not usb } })
+end
+
+usb_displays_animations()
+hl.on("hyprland.start", usb_displays_animations)
+hl.on("config.reloaded", usb_displays_animations)
+hl.on("monitor.added", usb_displays_animations)
+-- Removal fires mid-teardown, so check again once it has finished.
+hl.on("monitor.removed", function()
+	hl.timer(usb_displays_animations, { type = "oneshot", timeout = 1 })
+end)

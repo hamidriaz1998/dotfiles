@@ -67,8 +67,13 @@ hl.unbind("SUPER + SHIFT + ALT + M")
 
 -- Scratchpad
 hl.unbind("SUPER + S")
-hl.unbind("SUPER + SHIFT + M")
-o.bind("SUPER + SHIFT + M", "Toggle Scratchpad", hl.dsp.workspace.toggle_special("scratchpad"))
+hl.unbind("SUPER + ALT + S")
+hl.unbind("SUPER + ALT + M")
+hl.unbind("SUPER + SHIFT + ALT + M")
+o.bind("SUPER + ALT + M", "M", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }))
+o.bind("SUPER + SHIFT + ALT + M", "T", hl.dsp.workspace.toggle_special("scratchpad"))
+o.bind("SUPER + ALT + S", "S", hl.dsp.window.move({ workspace = "special:scratchpad-2", follow = false }))
+o.bind("SUPER + SHIFT + ALT + S", "T", hl.dsp.workspace.toggle_special("scratchpad-2"))
 
 -- Zoom
 local function zoom_in()
@@ -98,6 +103,9 @@ o.bind("SUPER + SHIFT + mouse_down", "Reset zoom", zoom_reset)
 o.bind("SUPER + SHIFT + minus", "Reset zoom", zoom_reset)
 o.bind("SUPER + SHIFT + KP_SUBTRACT", "Reset zoom", zoom_reset)
 
+-- For omacast
+hl.unbind("ALT + SPACE")
+
 -- next-key:start
 do
 	local home = os.getenv("HOME")
@@ -125,3 +133,16 @@ o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", { launch = 'flea --gui "
 -- flea --picker: begin. Written by `flea --picker`; `flea --picker off` removes the block whole.
 o.window("com.thisisgm.flea.picker", { tag = "+floating-window" })
 -- flea --picker: end.
+
+-- Dictation keys from before Alt + Space and Right Alt became the defaults.
+-- Remove these lines to give the keys back to applications.
+if o.dictation_installed and o.dictation_installed() then
+	o.bind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
+	o.bind_hold(
+		"F9",
+		"Start dictation (push-to-talk)",
+		"omarchy-dictation start",
+		"Stop dictation (push-to-talk)",
+		"omarchy-dictation stop"
+	)
+end

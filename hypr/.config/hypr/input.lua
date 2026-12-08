@@ -48,6 +48,13 @@ hl.device({
 	sensitivity = 1,
 })
 
+-- DS4 touchpad used for aiming: flat accel (it reports no resolution, so the adaptive curve is wrong).
+hl.device({
+	name = "wireless-controller-touchpad",
+	accel_profile = "flat",
+	sensitivity = 0.3,
+})
+
 -- App-specific touchpad scroll speeds.
 -- o.window("(Alacritty|kitty|foot)", { scroll_touchpad = 1.5 })
 -- o.window("com.mitchellh.ghostty", { scroll_touchpad = 0.2 })

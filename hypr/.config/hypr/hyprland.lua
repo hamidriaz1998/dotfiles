@@ -11,6 +11,9 @@ dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/boo
 -- omarchy_preinstalled_bindings = false
 
 -- Load Omarchy defaults.
+-- Your own gestures replace Omarchy's defaults.
+omarchy_default_gestures = false
+
 require("default.hypr.omarchy")
 
 -- Put your personal overrides in these files. They're loaded after Omarchy's
@@ -21,6 +24,7 @@ require("hypr.input")
 require("hypr.bindings")
 require("hypr.looknfeel")
 require("hypr.autostart")
+require("hypr.omacast")
 -- Per-monitor workspaces are built into Omarchy now (default/hypr/monitor-workspaces.lua).
 -- require("hypr.split-monitor-workspaces")
 
@@ -31,4 +35,15 @@ require("default.hypr.toggles")
 -- o.window("qemu", { workspace = "5" })
 
 -- Added by the Omarchy Workspace Layout plugin: registers its Lua tiling layouts.
-do local path = (os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config") .. "/hypr/omarchy-workspace-layout.lua"; local file = io.open(path, "r"); if file then file:close(); dofile(path) end end
+do
+	local path = (os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config")
+		.. "/hypr/omarchy-workspace-layout.lua"
+	local file = io.open(path, "r")
+	if file then
+		file:close()
+		dofile(path)
+	end
+end
+
+-- clipcatch desktop app: a compact floating window.
+o.window("^clipcatch-app$", { float = true, center = true, size = { 960, 640 } })
