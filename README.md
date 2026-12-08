@@ -26,6 +26,17 @@ Each top-level directory is a stow package. Running `stow <package>` from the re
 - **Generated files** such as `zed/.config/zed/themes/omazed.json` are rewritten by the theme-set hooks and are gitignored.
 - The old GNOME snapshot is on the `archive/gnome` branch.
 
+### Secret scanning
+
+A [gitleaks](https://github.com/gitleaks/gitleaks) pre-commit hook lives in `.githooks/`. Enable it once per clone and install the tool:
+
+```bash
+git config core.hooksPath .githooks
+mise use -g gitleaks     # or: sudo pacman -S gitleaks
+```
+
+Known false positives go in `.gitleaks.toml`.
+
 ## Prerequisites
 
 Install `stow` and `git` first:

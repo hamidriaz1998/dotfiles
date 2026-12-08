@@ -1,0 +1,18 @@
+#!/bin/bash
+# Block commits that add secrets. Enable once per clone: git config core.hooksPath .githooks
+# Bypass for a known false positive: git commit --no-verify (or add it to .gitleaks.toml).
+
+if command -v gitleaks >/dev/null 2>&1; then
+  GL=(gitleaks)
+elif command -v mise >/dev/null 2>&1 && mise exec gitleaks -- gitleaks version >/dev/null 2>&1; then
+  GL=(mise exec gitleaks -- gitleaks)
+else
+  echo "pre-commit: gitleaks not found, skipping secret scan (install: mise use -g gitleaks)" >&2
+  exit 0
+fi
+
+"${GL[@]}" git --pre-commit --staged --redact --no-banner --verbose || {
+  echo >&2
+  echo "pre-commit: possible secret in the staged changes (see above). Commit aborted." >&2
+  exit 1
+}

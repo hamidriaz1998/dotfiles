@@ -1,0 +1,7 @@
+# Extends gitleaks' default ruleset. Add allowlist entries here for confirmed false positives.
+[extend]
+useDefault = true
+
+# [allowlist]
+# description = "known false positives"
+# paths = ['''some/path''']
