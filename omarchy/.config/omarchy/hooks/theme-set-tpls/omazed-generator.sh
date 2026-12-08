@@ -287,11 +287,12 @@ parse_colors_toml() {
     local file_path="$1"
 
     while IFS='=' read -r key value; do
-        key=$(echo "$key" | xargs)
-        value=$(echo "$value" | xargs)
+        # trim with bash, not xargs: xargs chokes on quotes in comments
+        key="${key#"${key%%[![:space:]]*}"}"; key="${key%"${key##*[![:space:]]}"}"
         if [[ -z "$key" || "$key" == \#* ]]; then
             continue
         fi
+        value="${value#"${value%%[![:space:]]*}"}"; value="${value%"${value##*[![:space:]]}"}"
         value=${value%\"}
         value=${value#\"}
         value=${value%\'}
@@ -321,8 +322,27 @@ parse_colors_toml() {
             color13) color13="$value" ;;
             color14) color14="$value" ;;
             color15) color15="$value" ;;
+            # Omarchy colors.toml uses named keys; map them onto the ANSI slots
+            selection) selection_background="$value" ;;
+            red) color1="$value" ;;
+            green) color2="$value" ;;
+            yellow) color3="$value" ;;
+            blue) color4="$value" ;;
+            magenta) color5="$value" ;;
+            cyan) color6="$value" ;;
+            muted) color8="$value" ;;
+            bright_red) color9="$value" ;;
+            bright_green) color10="$value" ;;
+            bright_yellow) color11="$value" ;;
+            bright_blue) color12="$value" ;;
+            bright_magenta) color13="$value" ;;
+            bright_cyan) color14="$value" ;;
+            bright_foreground) color15="$value"; selection_foreground="$value" ;;
         esac
     done < "$file_path"
+    # ANSI black / white follow the background / foreground, like Omarchy's terminals
+    color0="${color0:-$background}"
+    color7="${color7:-$foreground}"
 }
 
 parse_alacritty_toml() {

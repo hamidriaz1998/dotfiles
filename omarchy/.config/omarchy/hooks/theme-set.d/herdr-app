@@ -1,0 +1,71 @@
+#!/bin/bash
+
+# omarchy:summary=Sync Omarchy theme colors into herdr-app
+# See https://herdr.dev/docs/configuration/#theme
+
+omarchy-cmd-present herdr-app || exit 0
+
+COLORS_FILE="$HOME/.local/state/omarchy/current/theme/colors.toml"
+TEMPLATE_FILE="$HOME/.config/omarchy/hooks/theme-set-tpls/herdr-app.json.tpl"
+HERDR_HOME="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
+THEME_FILE="$HERDR_HOME/themes/omarchy.json"
+SETTINGS_FILE="$HERDR_HOME/settings.json"
+
+[[ -f $COLORS_FILE && -f $TEMPLATE_FILE ]] || exit 0
+
+# Build a sed script that maps {{ key }} -> value from colors.toml
+sed_script=$(mktemp)
+while IFS='=' read -r key value; do
+  key="${key//[\"\' ]/}"                # strip quotes and spaces from key
+  [[ $key && $key != \#* ]] || continue # skip empty lines and comments
+  value="${value#*[\"\']}"
+  value="${value%%[\"\']*}" # extract value between quotes (ignores inline comments)
+
+  printf 's|{{ %s }}|%s|g\n' "$key" "$value"
+done <"$COLORS_FILE" >"$sed_script"
+
+rendered=$(mktemp)
+sed -f "$sed_script" "$TEMPLATE_FILE" >"$rendered"
+rm -f "$sed_script"
+
+# A theme missing one of the template's keys would leave "{{ key }}" behind and
+# make herdr-app reject the whole layout. Keep the previous theme in that case.
+if grep -q '{{' "$rendered"; then
+  rm -f "$rendered"
+  exit 1
+fi
+
+mkdir -p "$HERDR_HOME/themes"
+mv "$rendered" "$THEME_FILE"
+
+# Point herdr-app at the generated theme, keeping the other settings.
+if command -v jq >/dev/null 2>&1; then
+  tmp=$(mktemp)
+  if [[ -s $SETTINGS_FILE ]] && jq -e . "$SETTINGS_FILE" >/dev/null 2>&1; then
+    jq '.theme = "omarchy"' "$SETTINGS_FILE" >"$tmp" && mv "$tmp" "$SETTINGS_FILE"
+  else
+    printf '{ "theme": "omarchy" }\n' >"$SETTINGS_FILE"
+  fi
+  chmod 644 "$SETTINGS_FILE" 2>/dev/null
+fi
+
+# A layout's theme pick keeps one name per appearance, and app.theme rewrites
+# only the appearance in use. Keep any other name it still holds on the current
+# colors, so a light/dark switch never shows a stale theme or a missing file.
+if command -v jq >/dev/null 2>&1; then
+  for state in "$HERDR_HOME"/layouts/.state/*.json; do
+    [[ -f $state ]] || continue
+    while IFS= read -r name; do
+      [[ $name == omarchy* && $name != omarchy ]] || continue
+      cp "$THEME_FILE" "$HERDR_HOME/themes/$name.json"
+    done < <(jq -r '.theme // {} | .[]?' "$state" 2>/dev/null)
+  done
+fi
+
+# Repaint an open window with the colors just written; a new one reads
+# settings.json at start.
+if herdr-app status >/dev/null 2>&1; then
+  herdr-app do app.theme --name omarchy >/dev/null 2>&1
+fi
+
+exit 0
