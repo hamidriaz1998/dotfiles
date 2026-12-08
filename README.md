@@ -18,7 +18,6 @@ Each top-level directory is a stow package. Running `stow <package>` from the re
 | `starship/`| `~/.config/starship.toml`      | prompt config (Catppuccin Mocha) |
 | `touchegg/`| `~/.config/touchegg/`          | touchpad gesture config — only relevant if you have a touchpad |
 | `zed/`     | `~/.config/zed/`                | Zed editor config |
-| `gnome/`   | *(not stowed)*                  | raw `dconf`/extension data, restored manually — see below |
 
 ### Where the rest of the Omarchy setup lives
 
