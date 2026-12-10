@@ -1,0 +1,25 @@
+#!/bin/bash
+# After an update, rebuild the patched bluetooth.ko (DS4 reconnect fix) for the
+# newest installed kernel if it doesn't have one yet. Source: ~/.local/src/bt-ds4-fix
+
+PKG=$(pacman -Q linux-omarchy 2>/dev/null | awk '{print $2}')
+[[ -n $PKG ]] || exit 0
+
+# 1:7.3.6-17 -> 7.3.6-17-omarchy
+KREL="${PKG#*:}-omarchy"
+KO="/usr/lib/modules/$KREL/updates/bluetooth.ko"
+
+[[ -d /usr/lib/modules/$KREL/build ]] || exit 0
+
+# Already patched for this kernel
+if [[ -f $KO && $(modinfo -F vermagic "$KO" 2>/dev/null) == "$KREL "* ]]; then
+  exit 0
+fi
+
+echo "Kernel $KREL has no DS4 Bluetooth patch, building it..."
+if ~/.local/src/bt-ds4-fix/rebuild.sh --kernel "$KREL"; then
+  omarchy-notification-send -g 󰂯 "DS4 Bluetooth patch rebuilt" "Patched bluetooth.ko installed for $KREL. Reboot to load it." 2>/dev/null || true
+else
+  omarchy-notification-send -u critical -g 󰂯 "DS4 Bluetooth patch failed" "Could not build for $KREL. Run ~/.local/src/bt-ds4-fix/rebuild.sh --kernel $KREL" 2>/dev/null || true
+  exit 1
+fi
