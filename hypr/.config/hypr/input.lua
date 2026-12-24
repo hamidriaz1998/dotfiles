@@ -67,79 +67,33 @@ hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 -- Vertical swipe -> volume / brightness
 --------------------------------------------------------------------
 
-local function make_axis(cfg)
-	local a = {
-		px_per_step = cfg.px_per_step,
-		deadzone = cfg.deadzone or 12,
-		max_steps = cfg.max_steps or 100,
-		apply = cfg.apply,
-		pos = 0,
-		applied = 0,
-	}
-
-	function a:reset()
-		self.pos, self.applied = 0, 0
-	end
-
-	function a:update(dy)
-		-- e.delta.y is the per-event increment; y grows downward,
-		-- so swiping up must raise the value
-		self.pos = self.pos - (dy or 0)
-
-		local eff = 0
-		if self.pos > self.deadzone then
-			eff = self.pos - self.deadzone
-		elseif self.pos < -self.deadzone then
-			eff = self.pos + self.deadzone
-		end
-
-		local target = math.floor(eff / self.px_per_step + 0.5)
-		if target > self.max_steps then
-			target = self.max_steps
-		elseif target < -self.max_steps then
-			target = -self.max_steps
-		end
-
-		local step = target - self.applied
-		if step ~= 0 then
-			self.applied = target
-			self.apply(step) -- one command carrying the whole delta
+local swipe_path = os.getenv("XDG_RUNTIME_DIR") .. "/swipe-control"
+local function bind_vertical(fingers, units_per_percent)
+	local id, position
+	local function update(e)
+		position = position - e.delta.y / units_per_percent
+		-- Cumulative motion lets the controller skip intermediate frames safely.
+		local file = io.open(swipe_path, "w")
+		if file then
+			file:write(id, " ", fingers, " ", position, "\n")
+			file:close()
 		end
 	end
-
-	return a
-end
-
-local volume = make_axis({
-	px_per_step = 8,
-	apply = function(step)
-		hl.exec_cmd("omarchy-audio-output-volume " .. (step > 0 and ("+" .. step) or tostring(step)))
-	end,
-})
-
-local brightness = make_axis({
-	px_per_step = 10,
-	apply = function(step)
-		local cmd = step > 0 and ("+" .. step .. "%") or (math.abs(step) .. "%-")
-		hl.exec_cmd("omarchy-brightness-display " .. cmd)
-	end,
-})
-
-local function bind(fingers, axis)
 	hl.gesture({
-		fingers = fingers,
-		direction = "vertical",
+		fingers = fingers, direction = "vertical",
 		action = {
 			start = function(e)
-				axis:reset()
-				axis:update(e.delta and e.delta.y)
+				id = tostring(e.time_ms) .. ":" .. fingers
+				position = 0
+				update(e)
 			end,
-			update = function(e)
-				axis:update(e.delta and e.delta.y)
-			end,
+			update = update,
 		},
 	})
 end
+
+bind_vertical(3, 8)  -- volume
+bind_vertical(4, 10) -- brightness
 
 local function focus_monitor(direction)
 	hl.dispatch(hl.dsp.focus({ monitor = direction }))
@@ -148,8 +102,6 @@ end
 local function move_window_to_monitor(direction)
 	hl.dispatch(hl.dsp.window.move({ monitor = direction }))
 end
-
--- bind(3, volume)
 
 -- Focus another monitor while holding Super.
 hl.gesture({
@@ -202,8 +154,6 @@ hl.gesture({
 		focus_monitor("l")
 	end,
 })
-
--- bind(4, brightness)
 
 -- Enable touchpad gestures for moving focus (helpful on scrolling layout).
 -- hl.gesture({ fingers = 3, direction = "left", action = function() hl.dispatch(hl.dsp.focus({ direction = "l" })) end })

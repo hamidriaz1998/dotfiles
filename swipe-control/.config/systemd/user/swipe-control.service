@@ -1,0 +1,12 @@
+[Unit]
+Description=Hyprland proportional volume and brightness gestures
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+
+[Service]
+ExecStart=/usr/bin/python %h/.local/share/swipe-control/controller.py
+Restart=on-failure
+RestartSec=1
+
+[Install]
+WantedBy=graphical-session.target

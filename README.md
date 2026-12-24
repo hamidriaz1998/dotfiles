@@ -16,7 +16,7 @@ Each top-level directory is a stow package. Running `stow <package>` from the re
 | `omarchy/` | `~/.config/omarchy/`           | hooks, backgrounds, branding and `shell.json` for an Omarchy install; the `hamid.*` plugins are a submodule ([omarchy-plugins](https://github.com/hamidriaz1998/omarchy-plugins)) |
 | `bin/`     | `~/.local/bin/`                | scripts that must be on `PATH` (hotspot-aware `omarchy-network-*` overrides) |
 | `starship/`| `~/.config/starship.toml`      | prompt config (Catppuccin Mocha) |
-| `touchegg/`| `~/.config/touchegg/`          | touchpad gesture config — only relevant if you have a touchpad |
+| `touchegg/`| `~/.config/touchegg/`          | legacy gestures; skip for Hyprland swipe-control |
 | `zed/`     | `~/.config/zed/`                | Zed editor config |
 
 ### Where the rest of the Omarchy setup lives
@@ -25,6 +25,23 @@ Each top-level directory is a stow package. Running `stow <package>` from the re
 - **Themes**: not in this repo. Each custom theme is its own git repo inside `~/.config/omarchy/themes/` (for example `omarchy-spider-verse-theme`, private). Install one with `omarchy theme install <git-url>`.
 - **Generated files** such as `zed/.config/zed/themes/omazed.json` are rewritten by the theme-set hooks and are gitignored.
 - The old GNOME snapshot is on the `archive/gnome` branch.
+
+### Smooth Hyprland gestures (Omarchy)
+
+With the `hypr` package installed, vertical three-finger swipes adjust volume and four-finger swipes adjust focused display brightness. Use Hyprland 0.57.2 or compatible, system Python with `dbus` (Arch: `python-dbus`), libpulse and uv. Run from the repo root in your graphical session:
+
+```bash
+stow --no-folding swipe-control
+uv pip install --python /usr/bin/python --target ~/.local/share/swipe-control pulsectl==24.12.0 inotify-simple==2.0.1
+systemctl --user daemon-reload
+systemctl --user enable --now swipe-control.service
+hyprctl reload
+hyprctl configerrors
+```
+
+If the Touchégg autostart client is running with the legacy mappings, disable it with `systemctl --user mask --now app-touchegg@autostart.service` to prevent duplicate adjustments. This disables all mappings in that client. To restore it, stop and disable `swipe-control.service`, remove the two `bind_vertical` calls, reload Hyprland, then unmask and start the client.
+
+Tune the second argument of `bind_vertical` in `input.lua` (higher means slower). External monitors use Omarchy's display commands and may have coarser steps.
 
 ### Secret scanning
 
@@ -63,7 +80,7 @@ sudo dnf install eza        # Fedora
 # Starship prompt
 curl -sS https://starship.rs/install.sh | sh
 
-# touchegg (only if you have a touchpad and want gestures)
+# touchegg (legacy only; skip for swipe-control)
 sudo pacman -S touchegg     # Arch
 sudo apt install touchegg   # Debian/Ubuntu
 sudo dnf install touchegg   # Fedora
@@ -95,7 +112,7 @@ sudo dnf install touchegg   # Fedora
    stow zed
    stow omarchy    # if running Omarchy
    stow hypr       # if running Hyprland
-   stow touchegg   # if you have a touchpad
+   stow touchegg   # legacy only; skip for swipe-control
    ```
 
    Stow will refuse to overwrite a file that already exists and isn't a symlink it manages — move any pre-existing config (e.g. `~/.config/fish`) out of the way first if that happens.
