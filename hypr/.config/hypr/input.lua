@@ -69,25 +69,43 @@ hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
 local swipe_path = os.getenv("XDG_RUNTIME_DIR") .. "/swipe-control"
 local function bind_vertical(fingers, units_per_percent)
-	local id, position
-	local function update(e)
-		position = position - e.delta.y / units_per_percent
-		-- Cumulative motion lets the controller skip intermediate frames safely.
+	local id, position, last, velocity
+	local function send(glide)
 		local file = io.open(swipe_path, "w")
 		if file then
-			file:write(id, " ", fingers, " ", position, "\n")
+			file:write(id, " ", fingers, " ", position, " ", glide, "\n")
 			file:close()
 		end
+	end
+	local function update(e)
+		local step = -e.delta.y / units_per_percent
+		local dt = e.time_ms - last
+		if dt > 60 or step * velocity < 0 then velocity = 0 end
+		if dt > 0 and dt <= 60 then
+			local weight = 1 - math.exp(-dt / 25)
+			velocity = velocity + weight * (step / dt - velocity)
+		end
+		position, last = position + step, e.time_ms
+		send(0)
+	end
+	local function finish(e)
+		-- Only flicks coast; stopping before lift keeps fine adjustments exact.
+		local age = e.time_ms - last
+		if e.cancelled or age < 0 or age >= 55 then return end
+		local speed = math.max(0, math.abs(velocity) - 0.025)
+		local glide = math.min(2, speed * 20) * (1 - age / 55)
+		if glide > 0.05 then send(velocity < 0 and -glide or glide) end
 	end
 	hl.gesture({
 		fingers = fingers, direction = "vertical",
 		action = {
 			start = function(e)
 				id = tostring(e.time_ms) .. ":" .. fingers
-				position = 0
+				position, last, velocity = 0, e.time_ms, 0
 				update(e)
 			end,
 			update = update,
+			finish = finish,
 		},
 	})
 end

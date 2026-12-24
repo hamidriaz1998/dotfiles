@@ -53,20 +53,34 @@ def run():
     watch.add_watch(path, flags.CLOSE_WRITE)
     key = pending = proc = None
     osd_time = 0
+    glide = 0
     while True:
-        events = watch.read(timeout=15 if pending else None)
+        delta = None
+        events = watch.read(timeout=10 if glide else (15 if pending else None))
         if events:
+            glide = 0
             time.sleep(.008)
             fields = path.read_text().split()
-            if len(fields) != 3:
+            if len(fields) not in (3, 4):
                 continue
-            gesture, axis, pos = fields
+            gesture, axis, pos = fields[:3]
             axis, pos = int(axis), float(pos)
             if gesture != key:
                 value = begin(axis)
                 key, previous, pending = gesture, 0, None
-            target = min(100, max(0 if axis == 3 else 1, value + (pos - previous)))
-            previous = pos
+            delta, previous = pos - previous, pos
+            if len(fields) == 4 and (axis == 3 or panel):
+                glide = max(-2, min(2, float(fields[3])))
+                started, moved = time.monotonic(), 0
+        elif glide:
+            # Cubic ease-out, independent of scheduling jitter.
+            t = min(1, (time.monotonic() - started) / .135)
+            distance = glide * (1 - (1 - t) ** 3)
+            delta, moved = distance - moved, distance
+            if t >= 1:
+                glide = 0
+        if delta is not None:
+            target = min(100, max(0 if axis == 3 else 1, value + delta))
             if target != value:
                 if axis == 3 or panel or round(target) != round(value):
                     apply(axis, target)
