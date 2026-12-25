@@ -56,7 +56,6 @@ o.bind("SUPER + CTRL + L", "Toggle workspace layout", "omarchy-hyprland-workspac
 
 -- Browser
 hl.unbind("SUPER + SHIFT + B")
-hl.unbind("SUPER + SHIFT + RETURN")
 hl.unbind("SUPER + SHIFT + ALT + B")
 o.bind("SUPER + B", "Browser", { omarchy = "browser" })
 o.bind("SUPER + SHIFT + B", "Browser (Private)", { omarchy = "browser --private" })
@@ -102,9 +101,6 @@ o.bind("SUPER + SHIFT + mouse_up", "Reset zoom", zoom_reset)
 o.bind("SUPER + SHIFT + mouse_down", "Reset zoom", zoom_reset)
 o.bind("SUPER + SHIFT + minus", "Reset zoom", zoom_reset)
 o.bind("SUPER + SHIFT + KP_SUBTRACT", "Reset zoom", zoom_reset)
-
--- For omacast
-hl.unbind("ALT + SPACE")
 
 -- next-key:start
 do
