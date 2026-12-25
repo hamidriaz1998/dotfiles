@@ -1,0 +1,3 @@
+#!/bin/bash
+# Refresh the custom theme without changing the user's selection.
+exec python3 "$HOME/.config/omarchy/hooks/theme-set-tpls/opencode.py" "$@"
