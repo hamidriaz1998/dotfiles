@@ -8,8 +8,8 @@ set -g fish_greeting
 
 # --- Key Bindings ---
 # Vi bindings are set in conf.d/fish_frozen_key_bindings.fish
-# Alt+L to accept autosuggestions
-bind -M insert \el accept-autosuggestion
+# Alt+N to accept autosuggestions
+bind -M insert \en accept-autosuggestion
 # Ctrl+Z to toggle fg/bg
 bind \cz 'fg 2>/dev/null; commandline -f repaint'
 
@@ -47,8 +47,8 @@ set -gx PATH $HOME/.local/share/mise/shims $PATH
 fish_add_path -a $HOME/.local/bin
 fish_add_path -a $BUN_INSTALL/bin
 fish_add_path -a $HOME/go/bin
+fish_add_path -a $HOME/.blood/bin
 # fish_add_path -a $DOTNET_ROOT
-fish_add_path -a $HOME/.avm/bin
 
 # # --- Rust ---
 # source "$HOME/.cargo/env.fish"
