@@ -1,12 +1,9 @@
 {
   "bar": {
-    "centerAnchor": "hamid.clock",
+    "background": "glassy",
     "id": "hamid.bar",
     "layout": {
       "center": [
-        {
-          "id": "hamid.indicators"
-        },
         {
           "birthYear": 0,
           "detailFormat": "ddd d MMM",
@@ -15,9 +12,45 @@
           "id": "hamid.clock",
           "lifeExpectancy": 90,
           "verticalFormat": "HH\n—\nmm"
-        },
+        }
+      ],
+      "centerBegin": [
         {
-          "id": "omarchy.keyboard-layout"
+          "id": "hamid.indicators"
+        }
+      ],
+      "centerEnd": [
+        {
+          "cities": [
+            {
+              "name": "Karachi",
+              "zone": "Asia/Karachi"
+            },
+            {
+              "name": "Tokyo",
+              "zone": "Asia/Tokyo"
+            },
+            {
+              "name": "Los Angeles",
+              "zone": "America/Los_Angeles"
+            },
+            {
+              "name": "New York",
+              "zone": "America/New_York"
+            },
+            {
+              "name": "London",
+              "zone": "Europe/London"
+            },
+            {
+              "lat": -43.95353,
+              "lon": -176.55972,
+              "name": "Waitangi",
+              "region": "Chatham Islands, NZ",
+              "zone": "Pacific/Chatham"
+            }
+          ],
+          "id": "omarchy.elsewhen"
         },
         {
           "id": "omarchy.weather"
@@ -66,7 +99,40 @@
       ],
       "right": [
         {
+          "id": "omarchy.keyboard-layout"
+        },
+        {
           "id": "hamid.tray"
+        },
+        {
+          "id": "clipcatch",
+          "askQuality": true,
+          "directDownload": true,
+          "relayDownload": true,
+          "showSpeed": true,
+          "peekClipboard": false,
+          "keepDaemon": true,
+          "notifications": false,
+          "directDownloadSet": true,
+          "relayDownloadSet": true
+        },
+        {
+          "id": "0xkaitou.oma-use"
+        },
+        {
+          "id": "io.github.thisisgm.flea-shelf"
+        },
+        {
+          "id": "hamid.services"
+        },
+        {
+          "id": "flux"
+        },
+        {
+          "id": "hamid.ai-usage"
+        },
+        {
+          "id": "omarchy.spacer"
         },
         {
           "id": "hamid.soundpeats",
@@ -74,34 +140,19 @@
           "showMode": false
         },
         {
-          "id": "omarchy.tailscale"
-        },
-        {
-          "id": "akitaonrails.ai-usagebar",
-          "lastSelectedEntryId": "anthropic",
-          "showAll": false,
-          "showProvider": false
-        },
-        {
-          "barMetric": "memory",
-          "cpuCoreViewMode": "fill",
-          "gpuGraphEnabled": false,
-          "id": "vitals",
-          "moduleGraphEnabled": {
-            "cpu": true,
-            "disk": true,
-            "memory": true,
-            "network": true
-          }
-        },
-        {
-          "id": "omarchy.spacer"
-        },
-        {
           "id": "hamid.bluetooth"
         },
         {
+          "id": "omarchy.mv7plus"
+        },
+        {
           "id": "hamid.audio"
+        },
+        {
+          "id": "omarchy.tailscale"
+        },
+        {
+          "id": "hamid.vpn"
         },
         {
           "id": "hamid.network"
@@ -112,10 +163,10 @@
         {
           "id": "hamid.monitor"
         }
-      ]
+      ],
+      "tray": []
     },
-    "position": "top",
-    "transparent": false
+    "position": "top"
   },
   "cloneSourceRestores": [
     "hamid.lock"
@@ -123,6 +174,10 @@
   "disabledPlugins": [
     "omarchy.lock"
   ],
+  "dock": {
+    "background": "glassy",
+    "visibility": "first-app"
+  },
   "idle": {
     "lock": 300,
     "screensaver": 150
