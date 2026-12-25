@@ -129,7 +129,8 @@
           "id": "flux"
         },
         {
-          "id": "hamid.ai-usage"
+          "id": "hamid.ai-usage",
+          "display": "used"
         },
         {
           "id": "omarchy.spacer"
